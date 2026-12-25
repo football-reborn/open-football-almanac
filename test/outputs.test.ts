@@ -111,7 +111,8 @@ test('areas with 20 main clubs each fill two leagues, 19 and 21 do not, and thre
   assert.equal(two.missingLeagues, 0)
   const twoSecond = full.sizes.find((s) => s.leagues === 2 && s.secondDivision)!
   assert.equal(twoSecond.fillsClubs, false)
-  assert.equal(twoSecond.missingClubs, 40)
+  assert.equal(twoSecond.clubs, 80)
+  assert.equal(twoSecond.missingClubs, 46)
   const three = full.sizes.find((s) => s.leagues === 3 && !s.secondDivision)!
   assert.equal(three.fillsClubs, false)
   assert.equal(three.missingLeagues, 1)
@@ -128,6 +129,18 @@ test('areas with 20 main clubs each fill two leagues, 19 and 21 do not, and thre
   assert.equal(unevenTwo.fillsClubs, false)
   assert.equal(unevenTwo.missingClubs, 1)
   assert.equal(unevenTwo.missingLeagues, 0)
+})
+
+test('a second division wants 43 clubs of its area, the 3 that enter at a season\'s end included', () => {
+  const size = (north: number, south: number, areas: boolean) => sizeReport(makeSizeAlmanac({
+    ...(areas ? { areas: [NORTH, SOUTH] } : {}),
+    clubAreas: [...Array(north).fill(areas ? 'north' : undefined), ...Array(south).fill(areas ? 'south' : undefined)],
+  })).sizes.find((s) => s.leagues === 2 && s.secondDivision)!
+  assert.equal(size(43, 43, true).fillsClubs, true)
+  assert.equal(size(43, 42, true).missingClubs, 1)
+  assert.equal(size(50, 40, true).missingClubs, 3)
+  assert.equal(size(43, 43, false).fillsClubs, true)
+  assert.equal(size(43, 42, false).missingClubs, 1)
 })
 
 test('a kept-out club stays in the almanac count and leaves every world, with or without areas', () => {
