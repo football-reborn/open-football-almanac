@@ -12,7 +12,7 @@ const USAGE = `ofa ${FORMAT_VERSION}: the Open Football Almanac validator
   ofa build [folder]              write build/almanac.json, the file the game downloads
   ofa format [folder]             rewrite every file in the canonical form
   ofa sqlite [folder] [--out f]   write the almanac as an SQLite database (build/almanac.sqlite)
-  ofa migrate [folder]            bring an almanac of an older major version to 1.x, and rebuild it
+  ofa migrate [folder]            bring an almanac to 1.x, at the version its fields need, and rebuild it
 
 The folder is the current one when absent. Add --json for a machine-readable result.
 Exit status: 0 when the almanac passes, 1 when it is refused, 2 on a usage error.`
@@ -51,6 +51,7 @@ export async function main(argv: string[]): Promise<number> {
       return print(await sqliteCommand(folder, out), json)
     case 'migrate': {
       const r = migrate(folder)
+      if (!json && !r.refusals.length && r.from !== r.to) process.stdout.write(`version  ${r.from} to ${r.to}\n`)
       if (!json && r.moved.length) process.stdout.write(`moved    ${r.moved.join(', ')} into extensions.footballReborn\n`)
       return print({ refusals: r.refusals, notes: [], written: r.written }, json)
     }

@@ -1,10 +1,10 @@
 // Loads the JSON Schema files of schemas/ and checks a value against them. The validator reads the schemas themselves,
 // so the files a reader sees are the rules the validator applies. It interprets the part of JSON Schema 2020-12 the files
 // use: $ref, type, properties, required, additionalProperties, propertyNames, enum, pattern, minLength, maxLength,
-// minimum, maximum, items, maxItems and uniqueItems. Four keywords of its own: `x-code`, the refusal code a violation
-// reports; `x-fallback`, how a reader of an older 1.x reads a value of a list it does not know; `x-check`, a check a
-// pattern cannot express (a season's second year, a day of the calendar); and `x-since`, the minor version that added a
-// field.
+// minimum, maximum, items, minItems, maxItems and uniqueItems. Four keywords of its own: `x-code`, the refusal code a
+// violation reports; `x-fallback`, how a reader of an older 1.x reads a value of a list it does not know; `x-check`, a
+// check a pattern cannot express (a season's second year, a day of the calendar); and `x-since`, the minor version that
+// added a field.
 import built from '../schemas/built.schema.json' with { type: 'json' }
 import club from '../schemas/club.schema.json' with { type: 'json' }
 import common from '../schemas/common.schema.json' with { type: 'json' }
@@ -141,6 +141,7 @@ export function check(value: unknown, node: Node, options: CheckOptions, pointer
     if (typeof s.maximum === 'number' && value > s.maximum) fail(code('type'), `${value} is above ${s.maximum}`)
   }
   if (Array.isArray(value)) {
+    if (typeof s.minItems === 'number' && value.length < s.minItems) fail(code('type'), `holds ${value.length} items, at least ${s.minItems}`)
     if (typeof s.maxItems === 'number' && value.length > s.maxItems) fail('too-long', `holds ${value.length} items, at most ${s.maxItems}`)
     if (s.uniqueItems) {
       const seen = new Set<string>()

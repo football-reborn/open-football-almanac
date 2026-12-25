@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { REFUSAL_CODES } from '../src/codes.ts'
 import { validate } from '../src/disk.ts'
 import { CASES, KOFI, MORE_RULES } from './cases.ts'
-import { codesOf, copyFixture } from './helpers.ts'
+import { codesOf, copyFixture, edit } from './helpers.ts'
 
 test('the fixture almanac passes with no refusal and no note', () => {
   const dir = copyFixture()
@@ -53,4 +53,19 @@ test('a name that ends in a number keeps its year: the id ends in the year, afte
   assert.deepEqual(validate(dir, { build: false }).refusals, [])
   fs.writeFileSync(path.join(dir, 'clubs/harbour-1880-1991.json'), `${JSON.stringify({ name: 'Harbour 1880', country: 'SCO', founded: '1990' })}\n`)
   assert.deepEqual(codesOf(validate(dir, { build: false }).refusals), ['id'])
+})
+
+test('a main club without an area is refused by name when another main club has one', () => {
+  const dir = copyFixture({ build: false })
+  edit(dir, 'manifest.json', (m) => {
+    m.formatVersion = '1.2'
+    m.areas = [{ id: 'north', name: 'Northern League' }, { id: 'south', name: 'Southern League' }]
+  })
+  assert.deepEqual(validate(dir, { build: false }).refusals, [])
+  edit(dir, 'clubs/fc-northolm-1904.json', (c) => void (c.area = 'north'))
+  const { files, refusals } = validate(dir, { build: false })
+  const main = new Set([...files.people.values()].map((p: any) => p.player?.mainClub).filter(Boolean))
+  assert.ok(main.has('fc-northolm-1904') && main.size > 1)
+  assert.deepEqual(refusals.map((r) => [r.code, r.file, r.pointer]), [...main].filter((id) => id !== 'fc-northolm-1904').sort().map((id) => ['area', `clubs/${id}.json`, '/area']))
+  assert.ok(refusals[0].message.includes(`1 of the ${main.size} clubs that are a player's main club`))
 })

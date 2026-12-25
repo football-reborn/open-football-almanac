@@ -19,6 +19,8 @@ The Almanac screen shows every legend's record as the almanac gives it: names, n
 
 `year` is the Almanac's present. The game reads a legend whose last season ends in that year as still playing, and computes his age in that year. No date may be later than `year`.
 
+`areas` names the almanac's own areas ([below](#areas-of-your-own)).
+
 `name`, `description`, `license` and `authors` describe the almanac to the people who use it. `language` names the language of the prose fields; the game shows the prose as written.
 
 ## Ids and saved games
@@ -175,6 +177,24 @@ A club's `country` places it in one of the world's four areas, and each area mak
 | Septentrio | GER AUT SUI LIE SWE NOR DEN FIN ISL FRO POL CZE SVK HUN RUS UKR BLR MDA LTU LVA EST GEO ARM AZE KAZ |
 | Novus Orbis | every other country |
 
+### Areas of your own
+
+An almanac of one country fills one of these areas and leaves the others to invented clubs. Format 1.2 lets an almanac name 2 to 4 areas of its own in the manifest's `areas`, each with an `id` and the `name` of its league, and each club its `area`:
+
+```json
+"areas": [{ "id": "north", "name": "Northern League" }, { "id": "south", "name": "Southern League" }]
+```
+
+- Give an `area` to every club that is some player's `mainClub`; the validator refuses an almanac that gives it to some of them only.
+- Give each area at least 20 clubs with a heritage of 1 or more, or 40 for a world with second divisions. An almanac with two areas holds the clubs of two leagues.
+- The name is shown as you write it, in every language.
+
+A game or a version of it written before the field ignores it and places the clubs by country, so choose each club's `country` with care all the same.
+
+### Clubs kept out of the game
+
+`"playable": false` keeps a club in its people's careers and honours and out of every world. Use it for a club that your players passed through and that does not belong in your leagues. It holds also when the club is some player's main club; when the manifest has areas, such a club still names one. A game or a version of it written before the field ignores it, and may draw the club.
+
 ### Heritage
 
 A club's heritage is the number of players whose `mainClub` it is. Heritage decides whether and where the club plays, and how big it is:
@@ -276,5 +296,6 @@ To publish a version, rebuild and commit `build/almanac.json` with the change, p
 - Run `ofa validate` until it passes, and `ofa build`; commit `build/almanac.json` with the change that produced it, and publish each version as a release on that commit.
 - Give each player his main club, his career rows at the almanac's clubs, his prime year and his stature, because the draw, the ex-players, heritage and the clone's life all depend on them.
 - Give each club its colours, and each person a first name that reads well on a scoreboard.
+- Declare in `formatVersion` the version of the newest field you use; `ofa migrate` sets it.
 - Read the size report, and count the players of four stars or more of each role against the world you want.
 - Once published, never change an id.

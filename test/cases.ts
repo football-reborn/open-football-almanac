@@ -8,6 +8,21 @@ export const KOFI = 'people/kofi-ambrell-1992.json'
 export const IVO = 'people/ivo-pellacane-1970.json'
 export const TOBIAH = 'people/tobiah-quillane-1985.json'
 
+const AREAS = [
+  { id: 'north', name: 'Northern League' },
+  { id: 'south', name: 'Southern League' },
+]
+const MAIN_CLUBS = ['brackwater-rovers-1889', 'fc-northolm-1904', 'greywater-town', 'sporting-valdenza-1921']
+const setAreas = (dir: string, areas = AREAS) =>
+  edit(dir, 'manifest.json', (m) => {
+    m.formatVersion = '1.2'
+    m.areas = areas.map((area) => ({ ...area }))
+  })
+const setArea = (dir: string, club: string, area: string) => edit(dir, `clubs/${club}.json`, (c) => void (c.area = area))
+const assignMainClubs = (dir: string, clubs = MAIN_CLUBS, area = 'north') => {
+  for (const club of clubs) setArea(dir, club, area)
+}
+
 export const CASES: Record<RefusalCode, (dir: string) => void> = {
   'not-json': (dir) => fs.writeFileSync(path.join(dir, KOFI), '{ "name": '),
   'too-large': (dir) => fs.writeFileSync(path.join(dir, 'people/ada-large-1990.json'), `{"name":{"known":"A"}${' '.repeat(1024 * 1024)}}`),
@@ -38,6 +53,7 @@ export const CASES: Record<RefusalCode, (dir: string) => void> = {
   'too-long': (dir) => edit(dir, 'manifest.json', (m) => void (m.name = 'x'.repeat(121))),
   'one-of': (dir) => edit(dir, IVO, (p) => void (p.player.career[0].club = 'greywater-town')),
   'build-missing': (dir) => fs.rmSync(path.join(dir, 'build/almanac.json')),
+  area: (dir) => setAreas(dir, [{ id: 'north', name: 'Northern League' }, { id: 'north', name: 'Southern League' }]),
   fingerprint: (dir) => edit(dir, KOFI, (p) => void (p.player.stature = 119)),
 }
 
@@ -56,4 +72,36 @@ export const MORE_RULES: [string, (dir: string) => void][] = [
   ['duplicate', (dir) => edit(dir, 'clubs/sporting-valdenza-1921.json', (c) => void c.trophies.push({ competition: 'Atlantic League', season: '2003/04' }))],
   ['missing-field', (dir) => edit(dir, KOFI, (p) => void (p.name.known = ''))],
   ['unknown-field', (dir) => edit(dir, KOFI, (p) => void (p.constructor = 'x'))],
+  ['area', (dir) => {
+    setAreas(dir)
+    assignMainClubs(dir)
+    setArea(dir, 'greywater-town', 'west')
+  }],
+  ['area', (dir) => {
+    edit(dir, 'manifest.json', (m) => void (m.formatVersion = '1.2'))
+    setArea(dir, 'greywater-town', 'north')
+  }],
+  ['area', (dir) => {
+    setAreas(dir)
+    assignMainClubs(dir, MAIN_CLUBS.filter((club) => club !== 'greywater-town'))
+  }],
+  ['area', (dir) => {
+    setAreas(dir)
+    assignMainClubs(dir, MAIN_CLUBS.filter((club) => club !== 'greywater-town'))
+    edit(dir, 'clubs/greywater-town.json', (c) => void (c.playable = false))
+  }],
+  ['area', (dir) => setAreas(dir, [{ id: 'north', name: 'Northern League' }])],
+  ['too-long', (dir) => setAreas(dir, [
+    ...AREAS,
+    { id: 'west', name: 'Western League' },
+    { id: 'east', name: 'Eastern League' },
+    { id: 'central', name: 'Central League' },
+  ])],
+  ['area', (dir) => setAreas(dir, [{ id: 'north', name: 'Northern League' }, { id: 'north', name: 'Southern League' }])],
+  ['area', (dir) => setAreas(dir, [{ id: 'north', name: 'Northern League' }, { id: 'south', name: 'Northern League' }])],
+  ['type', (dir) => {
+    edit(dir, 'manifest.json', (m) => void (m.formatVersion = '1.2'))
+    edit(dir, 'clubs/greywater-town.json', (c) => void (c.playable = 'no'))
+  }],
+  ['too-long', (dir) => setAreas(dir, [{ id: 'north', name: 'Northern League' }, { id: 'south', name: 'x'.repeat(41) }])],
 ]

@@ -2,12 +2,14 @@
 // (docs/format.md, Versioning); 1.0 is the first, so the chain is empty until a 2.0 exists. Each step takes the files of
 // one major version and returns those of the next.
 //
-// One rewrite runs on every 1.x almanac as well: three fields of one application sat in the format's drafts of 1.0 and
-// left it before 1.0 was published (`moveGameFields`).
+// Two rewrites run on every 1.x almanac as well: three fields of one application sat in the format's drafts of 1.0 and
+// left it before 1.0 was published (`moveGameFields`), and `formatVersion` rises to the newest minor version whose
+// fields the almanac holds when it declares an older one.
 import { byCodePoint } from './canonical.ts'
 import type { Refusal } from './codes.ts'
 import type { AlmanacFiles } from './read.ts'
-import { FORMAT_MAJOR, FORMAT_VERSION, validateFiles, versionOf } from './validate.ts'
+import { minorOf } from './schema.ts'
+import { FORMAT_MAJOR, FORMAT_MINOR, FORMAT_VERSION, neededVersion, validateFiles, versionOf } from './validate.ts'
 
 /** A step from one major version to the next: it rewrites the files' content and sets the manifest's formatVersion. */
 export type Migration = (files: AlmanacFiles) => AlmanacFiles
@@ -91,6 +93,11 @@ export function migrateRead(read: { files: AlmanacFiles; refusals: Refusal[] }, 
     current = step(current)
   }
   const moved = moveGameFields(current)
+  const declared = versionOf(current.manifest)
+  if (isDoc(current.manifest) && declared?.major === FORMAT_MAJOR && declared.minor < FORMAT_MINOR) {
+    const needed = neededVersion(current)
+    if (minorOf(needed)! > declared.minor) current.manifest.formatVersion = needed
+  }
   // Refuse to write a result the current version would refuse; the almanac on disk stays as it was.
   const check = validateFiles(current, { build: false })
   if (check.refusals.length) return { from, to: FORMAT_VERSION, moved: [], files: current, refusals: check.refusals }

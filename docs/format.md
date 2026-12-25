@@ -1,4 +1,4 @@
-# The Open Football Almanac format, version 1.1
+# The Open Football Almanac format, version 1.2
 
 An almanac is a folder of JSON files that describes a world of football people and clubs: players, coaches and referees, the clubs they played for, and the trophies those clubs and nations won. A game or a tool reads it; Football Reborn builds its world from one. This document defines the files. [The authors' guide](authors-guide.md) explains what Football Reborn does with each field and how to make an almanac play well.
 
@@ -33,11 +33,11 @@ A file's name, without `.json`, is its id, and every reference to a person or a 
 
 ## Versioning
 
-`formatVersion` in the manifest is `MAJOR.MINOR`; this document defines 1.1.
+`formatVersion` in the manifest is `MAJOR.MINOR`; this document defines 1.2.
 
-- A minor version (1.1, 1.2, …) only adds optional fields and values to lists. A validator of 1.x reads any 1.y: in an almanac of a newer minor version, it skips a field it does not know and reads a list value it does not know as the fallback the schema names in `x-fallback`, and reports each as a note. A value with no fallback is refused. In an almanac of its own or an older minor version, an unknown field or value is refused.
+- A minor version (1.1, 1.2, …) only adds optional fields and values to lists, so an almanac of an older minor version stays valid as it is. A validator of 1.x reads any 1.y: in an almanac of a newer minor version, it skips a field it does not know and reads a list value it does not know as the fallback the schema names in `x-fallback`, and reports each as a note. A value with no fallback is refused. In an almanac of its own or an older minor version, an unknown field or value is refused.
 - A field that a minor version added says so in this document and in the schema's `x-since`; an almanac that holds it declares that version or a later one, or is refused (`unknown-field`).
-- Only a major version (2.0) changes or removes what exists, and only a major version needs a migration. `ofa migrate` brings an almanac of an older major version to the current one through a chain of migrations, one per major version, and writes only the files that change. A validator refuses an almanac of another major version whole (`format-version`).
+- Only a major version (2.0) changes or removes what exists, and only a major version needs a migration. `ofa migrate` brings an almanac of an older major version to the current one through a chain of migrations, one per major version, and writes only the files that change. Within 1.x it raises `formatVersion` to the version that added the newest field the almanac holds, and leaves the version of any other almanac as it is. A validator refuses an almanac of another major version whole (`format-version`).
 - A field of your own never needs a new version: put it under `extensions`.
 
 ### Added in each minor version
@@ -45,12 +45,15 @@ A file's name, without `.json`, is its id, and every reference to a person or a 
 | Version | Field |
 |---|---|
 | 1.1 | `characteristics.mentality` of a coach |
+| 1.2 | `areas` of the manifest; `area` and `playable` of a club |
+
+A game or a tool written for an older version ignores a field that came after it: it plays an almanac with `areas` by its clubs' countries, and draws a club with `playable` false like any other.
 
 ## manifest.json
 
 | Field | Required | Value |
 |---|---|---|
-| `formatVersion` | yes | `"1.1"`, or `"1.0"` when the almanac holds no field 1.1 added. |
+| `formatVersion` | yes | `"1.2"`, or an older version when the almanac holds no field added after it. |
 | `kind` | yes | `"almanac"` |
 | `name` | yes | The almanac's name, 1–120 characters. |
 | `year` | yes | The last year the almanac's data describes, 1850–2200. No date in the almanac may be later, and a season may start in it at the latest. |
@@ -58,8 +61,22 @@ A file's name, without `.json`, is its id, and every reference to a person or a 
 | `license` | | The licence of the data, as an SPDX identifier such as `CC0-1.0` or `CC-BY-4.0`. |
 | `authors` | | A list of names. |
 | `language` | | The language of the prose fields, as a BCP 47 tag such as `en`; English when absent. |
+| `areas` | | The areas the almanac divides its clubs into, 2 to 4; see [Areas](#areas). Since 1.2. |
 | `buildExtensions` | | The members of `extensions` the built file keeps, by key: `{ "<key>": ["<member>", …] }`; see [extensions](#extensions). |
 | `extensions` | | Anything of your own. |
+
+### Areas
+
+An area is a group of clubs that forms one league. `areas` is a list of 2 to 4 entries, each `{ "id", "name" }`, both required:
+
+- `id` is 1–40 characters, lowercase a–z, digits and single hyphens;
+- `name` is the league's name, 1–40 characters, shown as written in every language.
+
+No two areas share an id or a name (`area`). Each club names its area in its own `area`. Either every club that is some player's `mainClub` names one, or none of them does; a club that is no player's main club may name one or not. When none does, or the manifest has no `areas`, an application places the clubs by their `country`.
+
+```json
+"areas": [{ "id": "north", "name": "Northern League" }, { "id": "south", "name": "Southern League" }]
+```
 
 ## people/&lt;id&gt;.json
 
@@ -195,6 +212,8 @@ The 25 formations: `4-4-2`, `4-3-3`, `4-2-3-1`, `4-1-2-1-2`, `3-5-2`, `5-3-2`, `
 | `fullName` | | The full name. |
 | `shortName` | | 2–4 capital letters or digits, as on a scoreboard. |
 | `country` | yes | A country code. |
+| `area` | | The id of one of the manifest's [areas](#areas) (`area`). Since 1.2. |
+| `playable` | | `false` keeps the club in careers and honours and out of every world, also when it is a player's `mainClub`; `true` when absent. Since 1.2. |
 | `founded` | | An ISO 8601 date of any precision, no later than the almanac's year. |
 | `formerNames` | | A list of `{ "name", "from", "to" }`. |
 | `colours` | | `{ "primary", "secondary" }`, each `#rrggbb` in lower case (`colour`); `primary` is required. |
@@ -279,14 +298,26 @@ node src/cli.ts validate <folder>   check the almanac and report its size
 node src/cli.ts build <folder>      write build/almanac.json
 node src/cli.ts format <folder>     rewrite every file in the canonical form
 node src/cli.ts sqlite <folder>     write build/almanac.sqlite (--out <file> to choose)
-node src/cli.ts migrate <folder>    bring an almanac of an older major version to 1.x, and rebuild
+node src/cli.ts migrate <folder>    bring an almanac to 1.x, at the version its fields need, and rebuild
 ```
 
-`migrate` also moves three fields that the drafts of 1.0 held at the top of a file, and that left the format before it was published: a person's `dnaCode` and a club's `cloneName` and `cloneShortName`. They belong to Football Reborn, so they go to its key, `extensions.footballReborn`, and the manifest's `buildExtensions` names them, so the built file carries them as before. In a folder without them `migrate` changes nothing. It writes the files it changes in the canonical form and rebuilds `build/almanac.json` when it wrote a file.
+`migrate` raises `formatVersion` when the almanac holds a field of a newer 1.y than it declares. It also moves three fields that the drafts of 1.0 held at the top of a file, and that left the format before it was published: a person's `dnaCode` and a club's `cloneName` and `cloneShortName`. They belong to Football Reborn, so they go to its key, `extensions.footballReborn`, and the manifest's `buildExtensions` names them, so the built file carries them as before. In a folder with nothing to raise or move, `migrate` changes nothing. It writes the files it changes in the canonical form and rebuilds `build/almanac.json` when it wrote a file.
 
 Node.js 22.18 or later runs it with no dependency. Each command refuses to write anything for a refused almanac, and `--json` gives a machine-readable result. The exit status is 0 when the almanac passes, 1 when it is refused, 2 on a usage error.
 
-`validate` also reports the size of the almanac: its players per role, those among them the game draws (a stature of 128, 4 stars, or more), and for each world size of Football Reborn (2, 3 or 4 leagues of 20 clubs, each with or without a second division of 20 more) whether the almanac fills it alone, or how many players and clubs the game generates. It refuses no almanac for its size; the guide explains the arithmetic.
+`validate` also reports the size of the almanac: its players per role, those among them the game draws (a stature of 128, 4 stars, or more), and for each world size of Football Reborn (2, 3 or 4 leagues of 20 clubs, each with or without a second division of 20 more) whether the almanac fills it alone, or how many players and clubs the game generates. A club with `playable` false is not counted toward any world. When the clubs name the almanac's own areas, the report counts, in each area, the clubs that are some player's main club; each league needs 20 of them, or 40 with a second division, and a world has at most as many leagues as the almanac has areas. It refuses no almanac for its size; the guide explains the arithmetic.
+
+### In a browser
+
+The package's entry `open-football-almanac/browser` runs the same checks, writer and build on an almanac held in memory, given as a map of path to text or bytes. It uses no module of Node.js.
+
+```ts
+import { buildAlmanac, validateAlmanac } from 'open-football-almanac/browser'
+
+const files = new Map([['manifest.json', '…'], ['clubs/greywater-town.json', '…']])
+const { refusals, sizes } = validateAlmanac(files)
+const { text } = buildAlmanac(files) // the text of build/almanac.json, absent when the almanac is refused
+```
 
 ### Refusal codes
 
@@ -322,6 +353,7 @@ Each refusal names a code, the file, the place in the file as a JSON Pointer, an
 | `prime-year` | A prime year is not between 14 and 50 years after the birth year. |
 | `too-long` | A text, a name or a list is longer than the format allows. |
 | `one-of` | A row holds both, or neither, of two fields that exclude each other. |
+| `area` | The manifest's areas are fewer than two, an area's id is malformed, two areas share an id or a name, a club's area is not one of them, or only some of the players' main clubs name one. |
 | `build-missing` | `build/almanac.json` is absent. |
 | `fingerprint` | `build/almanac.json` does not match the almanac's files: run `ofa build`. |
 

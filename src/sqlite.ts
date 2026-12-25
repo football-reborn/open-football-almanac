@@ -30,7 +30,7 @@ const TABLES: Record<string, string[]> = {
   coach_formations: ['person_id', 'formation'],
   spells: ['person_id', 'row', 'team', 'team_name', 'from_year', 'to_year', 'caretaker'],
   referees: ['person_id'],
-  clubs: ['id', 'name', 'full_name', 'short_name', 'country', 'founded', 'primary_colour', 'secondary_colour', 'crest_partition', 'crest_charge', 'extensions'],
+  clubs: ['id', 'name', 'full_name', 'short_name', 'country', 'area', 'playable', 'founded', 'primary_colour', 'secondary_colour', 'crest_partition', 'crest_charge', 'extensions'],
   club_former_names: ['club_id', 'name', 'from_year', 'to_year'],
   kits: ['club_id', 'era', 'from_year', 'to_year', 'kit', 'shirt', 'pattern', 'pattern_colour', 'trim', 'shorts', 'socks', 'description'],
   trophies: ['team', 'competition', 'season'],
@@ -83,7 +83,7 @@ export function writeSqlite(files: AlmanacFiles, out: string): void {
     }
 
     for (const [id, c] of files.clubs as Map<string, Doc>) {
-      put('clubs', id, c.name, c.fullName, c.shortName, c.country, c.founded, c.colours?.primary, c.colours?.secondary, c.crest?.partition, c.crest?.charge, c.extensions)
+      put('clubs', id, c.name, c.fullName, c.shortName, c.country, c.area, c.playable !== false, c.founded, c.colours?.primary, c.colours?.secondary, c.crest?.partition, c.crest?.charge, c.extensions)
       for (const f of c.formerNames ?? []) put('club_former_names', id, f.name, f.from, f.to)
       ;(c.kits ?? []).forEach((era: Doc, i: number) => {
         for (const which of ['home', 'away', 'third']) {

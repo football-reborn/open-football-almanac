@@ -20,9 +20,9 @@ const additions = (dir: string) => {
   })
 }
 
-test('a 1.2 almanac with a new field and new list values passes with notes', () => {
+test('a 1.3 almanac with a new field and new list values passes with notes', () => {
   const dir = copyFixture({ build: false })
-  edit(dir, 'manifest.json', (m) => void (m.formatVersion = '1.2'))
+  edit(dir, 'manifest.json', (m) => void (m.formatVersion = '1.3'))
   additions(dir)
   const { refusals, notes } = validate(dir, { build: false })
   assert.deepEqual(refusals, [])
@@ -83,6 +83,79 @@ test('neededVersion is 1.0 without a field a minor added and 1.1 with mentality'
   assert.equal(neededVersion(validate(without, { build: false }).files), '1.0')
   const withIt = copyFixture({ build: false })
   assert.equal(neededVersion(validate(withIt, { build: false }).files), '1.1')
+})
+
+test('a 1.1 almanac with areas, a club area or playable is refused as unknown-field and names 1.2', () => {
+  const fields: [string, (dir: string) => void, string][] = [
+    ['areas', (dir) => edit(dir, 'manifest.json', (m) => void (m.areas = [{ id: 'north', name: 'Northern League' }, { id: 'south', name: 'Southern League' }])), '/areas'],
+    ['area', (dir) => edit(dir, 'clubs/greywater-town.json', (c) => void (c.area = 'north')), '/area'],
+    ['playable', (dir) => edit(dir, 'clubs/greywater-town.json', (c) => void (c.playable = false)), '/playable'],
+  ]
+  for (const [what, add, pointer] of fields) {
+    const dir = copyFixture({ build: false })
+    edit(dir, 'manifest.json', (m) => void (m.formatVersion = '1.1'))
+    add(dir)
+    const { refusals } = validate(dir, { build: false })
+    assert.deepEqual(codesOf(refusals), ['unknown-field'], what)
+    assert.equal(refusals.length, 1, what)
+    assert.equal(refusals[0].pointer, pointer, what)
+    assert.ok(refusals[0].message.includes('1.2'), what)
+  }
+})
+
+test('the rules on areas hold in a newer minor version, whatever it adds to an area', () => {
+  const dir = copyFixture({ build: false })
+  edit(dir, 'manifest.json', (m) => {
+    m.formatVersion = '1.3'
+    m.areas = [{ id: 'north', name: 'Northern League', colour: '#112233' }, { id: 'south', name: 'Southern League' }]
+  })
+  edit(dir, 'clubs/greywater-town.json', (c) => void (c.area = 'west'))
+  const { refusals, notes } = validate(dir, { build: false })
+  assert.deepEqual(notes.map((n) => n.pointer), ['/areas/0/colour'])
+  assert.deepEqual(codesOf(refusals), ['area'])
+  assert.equal(refusals.find((r) => r.file === 'clubs/greywater-town.json')!.message, "west is not one of the manifest's areas: north, south")
+})
+
+test('an unchanged 1.1 almanac passes with no note', () => {
+  const dir = copyFixture()
+  const { refusals, notes } = validate(dir)
+  assert.deepEqual(refusals, [])
+  assert.deepEqual(notes, [])
+})
+
+test('neededVersion is 1.2 with each of the three fields', () => {
+  const fields: [string, (dir: string) => void][] = [
+    ['areas', (dir) => edit(dir, 'manifest.json', (m) => void (m.areas = [{ id: 'north', name: 'Northern League' }, { id: 'south', name: 'Southern League' }]))],
+    ['area', (dir) => edit(dir, 'clubs/greywater-town.json', (c) => void (c.area = 'north'))],
+    ['playable', (dir) => edit(dir, 'clubs/greywater-town.json', (c) => void (c.playable = false))],
+  ]
+  for (const [what, add] of fields) {
+    const dir = copyFixture({ build: false })
+    edit(dir, 'manifest.json', (m) => void (m.formatVersion = '1.2'))
+    add(dir)
+    assert.equal(neededVersion(validate(dir, { build: false }).files), '1.2', what)
+  }
+})
+
+test('migrate raises a 1.1 almanac to 1.2 when it holds a 1.2 field, writing only its manifest and build', () => {
+  const dir = copyFixture()
+  edit(dir, 'manifest.json', (m) => {
+    m.formatVersion = '1.1'
+    m.areas = [{ id: 'north', name: 'Northern League' }, { id: 'south', name: 'Southern League' }]
+  })
+  const before = snapshot(dir)
+  const result = migrate(dir)
+  assert.deepEqual(result.refusals, [])
+  assert.equal(result.from, '1.1')
+  assert.equal(result.to, '1.2')
+  assert.deepEqual(result.written.sort(), ['build/almanac.json', 'manifest.json'])
+  assert.equal(readJson(dir, 'manifest.json').formatVersion, '1.2')
+  assert.deepEqual(readJson(dir, 'build/almanac.json').manifest.areas, [{ id: 'north', name: 'Northern League' }, { id: 'south', name: 'Southern League' }])
+  assert.deepEqual(validate(dir).refusals, [])
+  const after = snapshot(dir)
+  assert.deepEqual([...after.keys()].filter((file) => after.get(file) !== before.get(file)).sort(), ['build/almanac.json', 'manifest.json'])
+  assert.deepEqual(migrate(dir).written, [])
+  assert.deepEqual(snapshot(dir), after)
 })
 
 test('migrate on a 1.0 almanac writes nothing and leaves its version at 1.0', () => {

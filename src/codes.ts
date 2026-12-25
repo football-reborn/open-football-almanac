@@ -30,6 +30,7 @@ export const REFUSAL_CODES = {
   'prime-year': 'A prime year is not between 14 and 50 years after the birth year.',
   'too-long': 'A text, a name or a list is longer than the format allows.',
   'one-of': 'A row holds both, or neither, of two fields that exclude each other.',
+  area: 'The manifest\'s areas are fewer than two, an area\'s id is malformed, two areas share an id or a name, a club\'s area is not one of them, or only some of the players\' main clubs name one.',
   'build-missing': 'build/almanac.json is absent.',
   fingerprint: 'build/almanac.json does not match the almanac\'s files: run `ofa build`.',
 } as const

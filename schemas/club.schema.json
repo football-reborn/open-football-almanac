@@ -28,6 +28,16 @@
       "description": "The country whose league the club plays in.",
       "$ref": "common.schema.json#/$defs/country"
     },
+    "area": {
+      "description": "The id of one of the manifest's areas.",
+      "$ref": "common.schema.json#/$defs/areaId",
+      "x-since": "1.2"
+    },
+    "playable": {
+      "description": "`false` keeps the club in careers and honours and out of every world; `true` when absent.",
+      "type": "boolean",
+      "x-since": "1.2"
+    },
     "founded": {
       "$ref": "common.schema.json#/$defs/isoDate"
     },

@@ -9,7 +9,7 @@ import { check, minorOf, rootOf } from './schema.ts'
 
 /** The format version this validator reads and writes. */
 export const FORMAT_MAJOR = 1
-export const FORMAT_MINOR = 1
+export const FORMAT_MINOR = 2
 export const FORMAT_VERSION = `${FORMAT_MAJOR}.${FORMAT_MINOR}`
 
 export interface Report {
@@ -91,7 +91,7 @@ export function validateFiles(files: AlmanacFiles, options: { build?: boolean } 
   for (const folder of Object.keys(FOLDERS) as Folder[]) {
     for (const [id, value] of files[folder]) schemaCheck(fileOf(folder, id), FOLDERS[folder], value)
   }
-  crossCheck(files, refusals)
+  crossCheck(files, refusals, version?.minor)
 
   if (options.build !== false && refusals.length === 0 && files.manifest !== undefined) {
     if (files.built === undefined) {
@@ -120,7 +120,7 @@ export function neededVersion(files: AlmanacFiles): string {
 }
 
 /** The rules a schema cannot state: they span fields, files, or the almanac's year. */
-function crossCheck(files: AlmanacFiles, refusals: Refusal[]) {
+function crossCheck(files: AlmanacFiles, refusals: Refusal[], minor: number | undefined) {
   const fail = (code: RefusalCode, file: string, pointer: string, message: string) => refusals.push({ code, file, pointer, message })
   const manifest = isObject(files.manifest) ? files.manifest : {}
   const almanacYear = Number.isInteger(manifest.year) ? (manifest.year as number) : Infinity
@@ -302,6 +302,43 @@ function crossCheck(files: AlmanacFiles, refusals: Refusal[]) {
     const file = fileOf('nations', code)
     trophies(file, '/trophies', n.trophies)
     sources(file, n.sources, 'nation', code)
+  }
+
+  // Areas, in an almanac that declares 1.2 or later; in an older one the schema refuses the fields.
+  if (minor !== undefined && minor >= 2) areas(files, manifest, fail)
+}
+
+type Fail = (code: RefusalCode, file: string, pointer: string, message: string) => void
+
+/** The manifest's areas differ, a club names one of them, and every club that is a player's main club names one or none does. */
+function areas(files: AlmanacFiles, manifest: Doc, fail: Fail) {
+  const clubs = [...files.clubs].filter((entry): entry is [string, Doc] => isObject(entry[1]))
+  if (!Object.hasOwn(manifest, 'areas')) {
+    for (const [id, c] of clubs) if (typeof c.area === 'string') fail('area', fileOf('clubs', id), '/area', 'names an area, and the manifest lists no areas')
+    return
+  }
+  if (!Array.isArray(manifest.areas)) return
+  const seen = { id: new Set<string>(), name: new Set<string>() }
+  manifest.areas.forEach((area, i) => {
+    for (const key of ['id', 'name'] as const) {
+      const value = isObject(area) ? area[key] : undefined
+      if (typeof value !== 'string') continue
+      if (seen[key].has(value)) fail('area', 'manifest.json', `/areas/${i}/${key}`, `repeats the ${key} ${value}`)
+      seen[key].add(value)
+    }
+  })
+  // An area without a readable id is the schema's refusal; which clubs meant it cannot be told.
+  if (manifest.areas.every((area) => isObject(area) && typeof area.id === 'string')) {
+    for (const [id, c] of clubs) {
+      if (typeof c.area === 'string' && !seen.id.has(c.area)) fail('area', fileOf('clubs', id), '/area', `${c.area} is not one of the manifest's areas: ${[...seen.id].join(', ')}`)
+    }
+  }
+  const mainIds = new Set([...files.people.values()].map((p) => (isObject(p) && isObject(p.player) ? p.player.mainClub : undefined)))
+  const main = clubs.filter(([id]) => mainIds.has(id))
+  const without = main.filter(([, c]) => !Object.hasOwn(c, 'area'))
+  if (without.length === main.length) return
+  for (const [id] of without) {
+    fail('area', fileOf('clubs', id), '/area', `is absent: ${main.length - without.length} of the ${main.length} clubs that are a player's main club name an area; give one to each of them, or to none`)
   }
 }
 
