@@ -4,7 +4,7 @@
 import { REFUSAL_CODES, isRefusalCode, type Note, type Refusal, type RefusalCode } from './codes.ts'
 import { byCodePoint } from './canonical.ts'
 import { builtText } from './build.ts'
-import { FOLDERS, fileOf, isCountry, readAlmanac, type AlmanacFiles, type Folder } from './read.ts'
+import { FOLDERS, fileOf, isCountry, readFiles, type AlmanacFiles, type AlmanacSource, type Folder } from './read.ts'
 import { check, minorOf, rootOf } from './schema.ts'
 
 /** The format version this validator reads and writes. */
@@ -44,9 +44,14 @@ export function idYears(id: string): number[] {
   return years
 }
 
-/** Validates the almanac in the folder `root`. With `build: false` it leaves build/almanac.json unchecked. */
-export function validate(root: string, options: { build?: boolean } = {}): Report {
-  const { files, refusals } = readAlmanac(root)
+/** Validates an almanac read from a source. With `build: false` it leaves build/almanac.json unchecked. */
+export function validateSource(source: AlmanacSource, options: { build?: boolean } = {}): Report {
+  return validateRead(readFiles(source), options)
+}
+
+/** Validates an almanac already read, combining the reader's refusals with the validator's. */
+export function validateRead(read: { files: AlmanacFiles; refusals: Refusal[] }, options: { build?: boolean } = {}): Report {
+  const { files, refusals } = read
   // A file the folder could not give is missing from `files`, so the built file is compared only when the folder read clean.
   const result = validateFiles(files, { build: options.build !== false && refusals.length === 0 })
   return { refusals: sortRefusals([...refusals, ...result.refusals]), notes: result.notes, files }

@@ -6,7 +6,7 @@
   "type": "module",
   "private": true,
   "bin": { "ofa": "src/cli.ts" },
-  "exports": { ".": "./src/index.ts" },
+  "exports": { ".": "./src/index.ts", "./browser": "./src/browser.ts" },
   "engines": { "node": ">=22.18" },
   "scripts": {
     "test": "node --test 'test/*.test.ts'",

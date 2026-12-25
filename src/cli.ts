@@ -2,8 +2,7 @@
 // ofa: the Open Football Almanac validator. Run `ofa help` for its commands.
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { buildCommand, formatCommand, sqliteCommand, validateCommand, type CommandResult } from './commands.ts'
-import { migrate } from './migrate.ts'
+import { buildCommand, formatCommand, migrate, sqliteCommand, validateCommand, type CommandResult } from './commands.ts'
 import { sizeLines } from './sizes.ts'
 import { FORMAT_VERSION } from './validate.ts'
 

@@ -46,3 +46,19 @@ export function snapshot(dir: string): Map<string, string> {
 }
 
 export const codesOf = (refusals: { code: string }[]) => [...new Set(refusals.map((r) => r.code))].sort()
+
+/** The files under `dir` as a source in memory, by path: as strings, or as bytes. Links are left out. */
+export function sourceOf(dir: string, bytes = false): Map<string, string | Uint8Array> {
+  const out = new Map<string, string | Uint8Array>()
+  const walk = (rel: string) => {
+    for (const name of fs.readdirSync(path.join(dir, rel))) {
+      const file = rel ? `${rel}/${name}` : name
+      const full = path.join(dir, file)
+      const stat = fs.lstatSync(full)
+      if (stat.isDirectory()) walk(file)
+      else if (stat.isFile()) out.set(file, bytes ? new Uint8Array(fs.readFileSync(full)) : fs.readFileSync(full, 'utf8'))
+    }
+  }
+  walk('')
+  return out
+}

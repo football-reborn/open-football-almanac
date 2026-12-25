@@ -5,9 +5,9 @@
 // is refused (`unknown-field`) in an almanac that declares an older minor.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildCommand, formatCommand } from '../src/commands.ts'
-import { migrate } from '../src/migrate.ts'
-import { neededVersion, validate } from '../src/validate.ts'
+import { buildCommand, formatCommand, migrate } from '../src/commands.ts'
+import { validate } from '../src/disk.ts'
+import { neededVersion } from '../src/validate.ts'
 import { codesOf, copyFixture, edit, readJson, snapshot } from './helpers.ts'
 
 const KOFI = 'people/kofi-ambrell-1992.json'

@@ -6,7 +6,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { canonicalFiles } from '../src/build.ts'
 import { byCodePoint, serialize } from '../src/canonical.ts'
-import { readAlmanac } from '../src/read.ts'
+import { readAlmanac } from '../src/disk.ts'
 import { FIXTURE } from './helpers.ts'
 
 const shuffle = (value: unknown, seed = { n: 3 }): unknown => {

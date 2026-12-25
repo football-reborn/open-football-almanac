@@ -6,8 +6,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { builtText, fingerprintOf } from '../src/build.ts'
 import { buildCommand, formatCommand } from '../src/commands.ts'
-import { readAlmanac } from '../src/read.ts'
-import { validate } from '../src/validate.ts'
+import { readAlmanac, validate } from '../src/disk.ts'
 import { FIXTURE, codesOf, copyFixture, edit, readJson, snapshot } from './helpers.ts'
 
 test('the committed fixture build matches its files', () => {

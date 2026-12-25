@@ -7,20 +7,21 @@
 // - two spaces of indent and a final newline; an object or a list whose members are all plain values goes on one line
 //   when that line fits in 120 characters;
 // - arrays keep their order, strings are written as they are, with no escape beyond what JSON requires.
-import fs from 'node:fs'
-import path from 'node:path'
 import { child, keyOrder, rootOf, type FileKind, type Node } from './schema.ts'
 
 const LINE = 120
 
 /** Code point order: the order of the strings' Unicode code points, not of their UTF-16 units. */
 export function byCodePoint(a: string, b: string): number {
-  const x = [...a], y = [...b]
-  for (let i = 0; i < Math.min(x.length, y.length); i++) {
-    const d = x[i].codePointAt(0)! - y[i].codePointAt(0)!
-    if (d) return d
+  let i = 0, j = 0
+  while (i < a.length && j < b.length) {
+    const x = a.codePointAt(i)!
+    const y = b.codePointAt(j)!
+    if (x !== y) return x - y
+    i += x > 0xffff ? 2 : 1
+    j += y > 0xffff ? 2 : 1
   }
-  return x.length - y.length
+  return (a.length - i) - (b.length - j)
 }
 
 const isPlain = (v: unknown) => v === null || typeof v !== 'object' || (Array.isArray(v) ? v.length === 0 : Object.keys(v as object).length === 0)
@@ -64,22 +65,4 @@ function emit(value: unknown, node: Node | null, indent: string, prefixLength: n
 /** The canonical text of a file of the given kind. */
 export function serialize(kind: FileKind, value: unknown): string {
   return `${emit(value, rootOf(kind), '', 0)}\n`
-}
-
-/**
- * Writes `text` to `file` only when its bytes differ from what is there, through a temporary file and a rename, so a reader
- * never sees half a file. Returns whether it wrote.
- */
-export function writeIfChanged(file: string, text: string): boolean {
-  const bytes = Buffer.from(text, 'utf8')
-  try {
-    if (fs.readFileSync(file).equals(bytes)) return false
-  } catch (error) {
-    if ((error as { code?: string }).code !== 'ENOENT') throw error
-  }
-  fs.mkdirSync(path.dirname(file), { recursive: true })
-  const temp = `${file}.tmp-${process.pid}`
-  fs.writeFileSync(temp, bytes)
-  fs.renameSync(temp, file)
-  return true
 }

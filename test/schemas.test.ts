@@ -5,7 +5,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { test } from 'node:test'
 import { REFUSAL_CODES } from '../src/codes.ts'
-import { SCHEMA_DIR, listOf, resolve } from '../src/schema.ts'
+import { SCHEMA_DIR } from '../src/disk.ts'
+import { listOf, resolve } from '../src/schema.ts'
 import { FORMAT_MINOR } from '../src/validate.ts'
 
 const files = fs.readdirSync(SCHEMA_DIR).filter((f) => f.endsWith('.schema.json')).sort()

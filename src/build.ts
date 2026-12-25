@@ -3,27 +3,32 @@
 // built from. Of `extensions` it keeps only the members the manifest's `buildExtensions` names, gathered in its own
 // `extensions` by key, then by kind, member and id, so an application finds its own values under its own key and no
 // others'. The same files always give the same bytes.
-import crypto from 'node:crypto'
 import { serialize, byCodePoint } from './canonical.ts'
 import { FOLDERS, fileOf, type AlmanacFiles, type Folder } from './read.ts'
+import type { FileKind } from './schema.ts'
+import { sha256 } from './sha256.ts'
 
-const sha256 = (text: string) => crypto.createHash('sha256').update(text, 'utf8').digest('hex')
-
-/** Every almanac file's path and canonical text, in code point order of the paths. */
-export function canonicalFiles(files: AlmanacFiles): { file: string; text: string }[] {
-  const out = [{ file: 'manifest.json', text: serialize('manifest', files.manifest) }]
+/** Every almanac file's path, kind and content, in code point order of the paths. */
+function entries(files: AlmanacFiles): { file: string; kind: FileKind; value: unknown }[] {
+  const out: { file: string; kind: FileKind; value: unknown }[] = [{ file: 'manifest.json', kind: 'manifest', value: files.manifest }]
   for (const folder of Object.keys(FOLDERS) as Folder[]) {
-    for (const [id, value] of files[folder]) out.push({ file: fileOf(folder, id), text: serialize(FOLDERS[folder], value) })
+    for (const [id, value] of files[folder]) out.push({ file: fileOf(folder, id), kind: FOLDERS[folder], value })
   }
   return out.sort((a, b) => byCodePoint(a.file, b.file))
 }
 
+/** Every almanac file's path and canonical text, in code point order of the paths. */
+export function canonicalFiles(files: AlmanacFiles): { file: string; text: string }[] {
+  return entries(files).map(({ file, kind, value }) => ({ file, text: serialize(kind, value) }))
+}
+
 /**
  * The fingerprint of an almanac: sha256 over one line per file, `<sha256 of its canonical text> <path>\n`, in code point
- * order of the paths. It reads the files' content, so the way a file is laid out does not change it.
+ * order of the paths. It reads the files' content, so the way a file is laid out does not change it. One file's text is
+ * held at a time.
  */
 export function fingerprintOf(files: AlmanacFiles): string {
-  return `sha256:${sha256(canonicalFiles(files).map(({ file, text }) => `${sha256(text)} ${file}\n`).join(''))}`
+  return `sha256:${sha256(entries(files).map(({ file, kind, value }) => `${sha256(serialize(kind, value))} ${file}\n`).join(''))}`
 }
 
 const withoutExtensions = (value: unknown) => {

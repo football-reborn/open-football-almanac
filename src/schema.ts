@@ -5,25 +5,31 @@
 // reports; `x-fallback`, how a reader of an older 1.x reads a value of a list it does not know; `x-check`, a check a
 // pattern cannot express (a season's second year, a day of the calendar); and `x-since`, the minor version that added a
 // field.
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import built from '../schemas/built.schema.json' with { type: 'json' }
+import club from '../schemas/club.schema.json' with { type: 'json' }
+import common from '../schemas/common.schema.json' with { type: 'json' }
+import manifest from '../schemas/manifest.schema.json' with { type: 'json' }
+import nation from '../schemas/nation.schema.json' with { type: 'json' }
+import person from '../schemas/person.schema.json' with { type: 'json' }
 
 export type Schema = Record<string, any>
 export type FileKind = 'manifest' | 'person' | 'club' | 'nation' | 'built'
 
-export const SCHEMA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'schemas')
 const FILES: Record<FileKind, string> = {
   manifest: 'manifest.schema.json', person: 'person.schema.json', club: 'club.schema.json', nation: 'nation.schema.json', built: 'built.schema.json',
 }
+const SCHEMAS: Record<string, Schema> = {
+  'built.schema.json': built,
+  'club.schema.json': club,
+  'common.schema.json': common,
+  'manifest.schema.json': manifest,
+  'nation.schema.json': nation,
+  'person.schema.json': person,
+}
 
-const loaded = new Map<string, Schema>()
 function load(file: string): Schema {
-  let schema = loaded.get(file)
-  if (!schema) {
-    schema = JSON.parse(fs.readFileSync(path.join(SCHEMA_DIR, file), 'utf8')) as Schema
-    loaded.set(file, schema)
-  }
+  const schema = SCHEMAS[file]
+  if (!schema) throw new Error(`no schema file ${file}`)
   return schema
 }
 
@@ -31,8 +37,13 @@ function load(file: string): Schema {
 export interface Node { file: string; schema: Schema }
 export const rootOf = (kind: FileKind): Node => ({ file: FILES[kind], schema: load(FILES[kind]) })
 
+/** Each schema node resolved once: a large almanac asks for the same few nodes a million times. */
+const resolved = new WeakMap<Schema, Node>()
+
 /** The node a `$ref` points at: `other.schema.json#/$defs/x`, `#/$defs/x` or a whole file. */
 export function resolve(node: Node): Node {
+  const cached = resolved.get(node.schema)
+  if (cached) return cached
   let current = node
   for (let guard = 0; typeof current.schema.$ref === 'string' && guard < 20; guard++) {
     const [filePart, pointer = ''] = (current.schema.$ref as string).split('#')
@@ -44,15 +55,17 @@ export function resolve(node: Node): Node {
     const { $ref: _ref, ...siblings } = current.schema
     current = { file, schema: { ...target, ...siblings, ...(siblings['x-code'] ? {} : target['x-code'] ? { 'x-code': target['x-code'] } : {}) } }
   }
+  resolved.set(node.schema, current)
   return current
 }
 
 /** A node's child under a property, an array item or an object's other keys; null when the schema says nothing of it. */
 export function child(node: Node, key: string | number): Node | null {
-  const s = resolve(node).schema
-  if (typeof key === 'number') return s.items ? { file: resolve(node).file, schema: s.items } : null
-  if (s.properties && key in s.properties) return { file: resolve(node).file, schema: s.properties[key] }
-  if (s.additionalProperties && typeof s.additionalProperties === 'object') return { file: resolve(node).file, schema: s.additionalProperties }
+  const parent = resolve(node)
+  const s = parent.schema
+  if (typeof key === 'number') return s.items ? { file: parent.file, schema: s.items } : null
+  if (s.properties && Object.hasOwn(s.properties, key)) return { file: parent.file, schema: s.properties[key] }
+  if (s.additionalProperties && typeof s.additionalProperties === 'object') return { file: parent.file, schema: s.additionalProperties }
   return null
 }
 
@@ -100,8 +113,8 @@ export const minorOf = (version: unknown): number | null => {
 /** Every violation of `value` against the node; `pointer` is the JSON Pointer of `value` inside its file. */
 export function check(value: unknown, node: Node, options: CheckOptions, pointer = ''): Violation[] {
   const out: Violation[] = []
-  const { schema: s } = resolve(node)
-  const resolved = resolve(node)
+  const resolvedNode = resolve(node)
+  const { schema: s } = resolvedNode
   const code = (fallback: string) => (s['x-code'] as string | undefined) ?? fallback
   const fail = (c: string, message: string, tolerated = false) => out.push({ code: c, pointer, message, ...(tolerated ? { tolerated } : {}) })
 
@@ -137,18 +150,18 @@ export function check(value: unknown, node: Node, options: CheckOptions, pointer
         seen.add(key)
       }
     }
-    if (s.items) value.forEach((item, i) => out.push(...check(item, { file: resolved.file, schema: s.items }, options, `${pointer}/${i}`)))
+    if (s.items) value.forEach((item, i) => out.push(...check(item, { file: resolvedNode.file, schema: s.items }, options, `${pointer}/${i}`)))
   }
   if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
     const doc = value as Record<string, unknown>
     for (const key of Array.isArray(s.required) ? s.required : []) {
-      if (!(key in doc)) out.push({ code: 'missing-field', pointer: `${pointer}/${esc(key)}`, message: 'is required' })
+      if (!Object.hasOwn(doc, key)) out.push({ code: 'missing-field', pointer: `${pointer}/${esc(key)}`, message: 'is required' })
     }
     for (const [key, v] of Object.entries(doc)) {
       const at = `${pointer}/${esc(key)}`
-      if (s.propertyNames) out.push(...check(key, { file: resolved.file, schema: s.propertyNames }, options, at))
-      if (s.properties && key in s.properties) {
-        const property = { file: resolved.file, schema: s.properties[key] }
+      if (s.propertyNames) out.push(...check(key, { file: resolvedNode.file, schema: s.propertyNames }, options, at))
+      if (s.properties && Object.hasOwn(s.properties, key)) {
+        const property = { file: resolvedNode.file, schema: s.properties[key] }
         const since = resolve(property).schema['x-since']
         const sinceMinor = minorOf(since)
         if (typeof since === 'string' && sinceMinor !== null && options.minor !== undefined && sinceMinor > options.minor) {
@@ -163,7 +176,7 @@ export function check(value: unknown, node: Node, options: CheckOptions, pointer
       } else if (s.additionalProperties === false) {
         out.push({ code: 'unknown-field', pointer: at, message: options.newerMinor ? 'is not in this validator\'s version of the format; skipped' : 'is not a field of the format: keep it under extensions', ...(options.newerMinor ? { tolerated: true } : {}) })
       } else if (s.additionalProperties && typeof s.additionalProperties === 'object') {
-        out.push(...check(v, { file: resolved.file, schema: s.additionalProperties }, options, at))
+        out.push(...check(v, { file: resolvedNode.file, schema: s.additionalProperties }, options, at))
       }
     }
   }
@@ -174,8 +187,9 @@ export function check(value: unknown, node: Node, options: CheckOptions, pointer
 export function listOf(kind: FileKind, ...keys: (string | number)[]): string[] {
   let node: Node | null = rootOf(kind)
   for (const key of keys) {
-    const s: Schema = resolve(node!).schema
-    node = typeof key === 'string' && s.$defs && key in s.$defs ? { file: resolve(node!).file, schema: s.$defs[key] } : child(node!, key)
+    const parent = resolve(node!)
+    const s: Schema = parent.schema
+    node = typeof key === 'string' && s.$defs && key in s.$defs ? { file: parent.file, schema: s.$defs[key] } : child(node!, key)
     if (!node) throw new Error(`no schema node at ${keys.join('.')}`)
   }
   const s = resolve(node!).schema

@@ -1,15 +1,12 @@
 // `ofa migrate`: brings an almanac of an older major version to the current one. Only a major version needs a migration
 // (docs/format.md, Versioning); 1.0 is the first, so the chain is empty until a 2.0 exists. Each step takes the files of
-// one major version and returns those of the next. The result is written through the canonical writer, and only the
-// files whose bytes change are written; when it writes a file, it rebuilds build/almanac.json if the folder holds one.
+// one major version and returns those of the next.
 //
 // One rewrite runs on every 1.x almanac as well: three fields of one application sat in the format's drafts of 1.0 and
 // left it before 1.0 was published (`moveGameFields`).
-import path from 'node:path'
-import { writeIfChanged, byCodePoint } from './canonical.ts'
-import { builtText, canonicalFiles } from './build.ts'
+import { byCodePoint } from './canonical.ts'
 import type { Refusal } from './codes.ts'
-import { BUILT_FILE, readAlmanac, type AlmanacFiles } from './read.ts'
+import type { AlmanacFiles } from './read.ts'
 import { FORMAT_MAJOR, FORMAT_VERSION, validateFiles, versionOf } from './validate.ts'
 
 /** A step from one major version to the next: it rewrites the files' content and sets the manifest's formatVersion. */
@@ -58,20 +55,32 @@ export function moveGameFields(files: AlmanacFiles): string[] {
   return [...moved].sort(byCodePoint)
 }
 
-export interface MigrateResult { from: string | null; to: string; written: string[]; moved: string[]; refusals: Refusal[] }
+export interface MigrateFilesResult {
+  from: string | null
+  to: string
+  moved: string[]
+  refusals: Refusal[]
+  files: AlmanacFiles
+}
 
-export function migrate(root: string, chain: Record<number, Migration> = MIGRATIONS): MigrateResult {
-  const { files, refusals } = readAlmanac(root)
+/** Migrates an almanac already read, changing the files given in place, and returns them with the refusals of the result. */
+export function migrateFiles(files: AlmanacFiles, chain: Record<number, Migration> = MIGRATIONS): MigrateFilesResult {
+  return migrateRead({ files, refusals: [] }, chain)
+}
+
+/** Migrates an almanac read with its reader's refusals, writing nothing. */
+export function migrateRead(read: { files: AlmanacFiles; refusals: Refusal[] }, chain: Record<number, Migration> = MIGRATIONS): MigrateFilesResult {
+  const { files, refusals } = read
   const version = versionOf(files.manifest)
   const from = version ? `${version.major}.${version.minor}` : null
-  const refuse = (message: string): MigrateResult => ({
+  const refuse = (message: string): MigrateFilesResult => ({
     from,
     to: FORMAT_VERSION,
-    written: [],
     moved: [],
+    files,
     refusals: [...refusals, { code: 'format-version', file: 'manifest.json', pointer: '/formatVersion', message }],
   })
-  if (refusals.length) return { from, to: FORMAT_VERSION, written: [], moved: [], refusals }
+  if (refusals.length) return { from, to: FORMAT_VERSION, moved: [], files, refusals }
   if (!version) return refuse('cannot be read: write it as MAJOR.MINOR, such as 1.1')
   if (version.major > FORMAT_MAJOR) return refuse(`${from} is newer than this validator, which reads ${FORMAT_MAJOR}.x`)
 
@@ -84,11 +93,7 @@ export function migrate(root: string, chain: Record<number, Migration> = MIGRATI
   const moved = moveGameFields(current)
   // Refuse to write a result the current version would refuse; the almanac on disk stays as it was.
   const check = validateFiles(current, { build: false })
-  if (check.refusals.length) return { from, to: FORMAT_VERSION, written: [], moved: [], refusals: check.refusals }
-  const written = canonicalFiles(current)
-    .filter(({ file, text }) => writeIfChanged(path.join(root, file), text))
-    .map(({ file }) => file)
-  if (written.length && files.built !== undefined && writeIfChanged(path.join(root, BUILT_FILE), builtText(current))) written.push(BUILT_FILE)
+  if (check.refusals.length) return { from, to: FORMAT_VERSION, moved: [], files: current, refusals: check.refusals }
   const after = versionOf(current.manifest)
-  return { from, to: after ? `${after.major}.${after.minor}` : FORMAT_VERSION, written, moved, refusals: [] }
+  return { from, to: after ? `${after.major}.${after.minor}` : FORMAT_VERSION, moved, files: current, refusals: [] }
 }

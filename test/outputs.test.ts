@@ -5,7 +5,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
 import { sqliteCommand } from '../src/commands.ts'
-import { readAlmanac } from '../src/read.ts'
+import { readAlmanac } from '../src/disk.ts'
 import { PER_CLUB, sizeLines, sizeReport } from '../src/sizes.ts'
 import { FIXTURE, copyFixture } from './helpers.ts'
 
