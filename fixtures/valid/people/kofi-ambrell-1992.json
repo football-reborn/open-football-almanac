@@ -1,0 +1,87 @@
+{
+  "name": { "known": "Kofi Ambrell", "native": "Kofi Ambrɛl" },
+  "born": "1992-02-29",
+  "nationality": "GHA",
+  "player": {
+    "role": "forward",
+    "mainPosition": "RFW",
+    "foot": "right",
+    "stature": 118,
+    "primeYear": 2019,
+    "mainClub": "fc-northolm-1904",
+    "attributes": {
+      "technical": {
+        "ballControl": 130,
+        "dribbling": 104,
+        "finishing": 106,
+        "longShots": 119,
+        "shortPassing": 137,
+        "longPassing": 126,
+        "crossing": 101,
+        "heading": 108,
+        "tackling": 130,
+        "sliding": 131
+      },
+      "physical": {
+        "pace": 154,
+        "acceleration": 157,
+        "agility": 141,
+        "balance": 127,
+        "strength": 134,
+        "stamina": 152,
+        "elevation": 153,
+        "reactions": 143,
+        "flexibility": 150,
+        "robustness": 134
+      },
+      "mental": {
+        "composure": 112,
+        "workRate": 101,
+        "leadership": 135,
+        "flair": 138,
+        "determination": 104,
+        "aggression": 116,
+        "bravery": 113,
+        "stability": 131,
+        "concentration": 135,
+        "thinkingSpeed": 105
+      },
+      "tactical": {
+        "positioning": 108,
+        "marking": 104,
+        "offTheBall": 127,
+        "anticipation": 113,
+        "vision": 120,
+        "decisions": 139,
+        "communication": 110,
+        "gameReading": 127,
+        "tacticalDiscipline": 139,
+        "gameManagement": 139
+      },
+      "goalkeeping": {
+        "reflexes": 56,
+        "shotStopping": 57,
+        "handling": 53,
+        "parrying": 63,
+        "aerialCommand": 56,
+        "oneOnOnes": 52,
+        "gkPositioning": 62,
+        "distribution": 51,
+        "sweeping": 34,
+        "penaltySaving": 41
+      },
+      "intangibles": {
+        "naturalFitness": 140,
+        "professionalism": 134,
+        "versatility": 140,
+        "adaptability": 126,
+        "injuryResistance": 106,
+        "sportsmanship": 127,
+        "roleLearning": 111,
+        "consistency": 140,
+        "ambition": 125,
+        "bigGameTemperament": 108
+      }
+    }
+  }
+}

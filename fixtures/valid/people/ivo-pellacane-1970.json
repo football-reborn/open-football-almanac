@@ -1,0 +1,118 @@
+{
+  "name": { "known": "Ivo Pellacane", "given": "Ivo", "family": "Pellacane" },
+  "born": "1970-03-14",
+  "nationality": "ENG",
+  "appearance": {
+    "height": 191,
+    "build": "strong",
+    "hairStyle": "crop",
+    "hairColour": "dark-brown",
+    "beardStyle": "stubble",
+    "beardColour": "dark-brown",
+    "skinTone": "light"
+  },
+  "player": {
+    "role": "goalkeeper",
+    "mainPosition": "GK",
+    "foot": "right",
+    "stature": 156,
+    "primeYear": 1998,
+    "mainClub": "brackwater-rovers-1889",
+    "attributes": {
+      "technical": {
+        "ballControl": 74,
+        "dribbling": 62,
+        "finishing": 72,
+        "longShots": 89,
+        "shortPassing": 77,
+        "longPassing": 71,
+        "crossing": 85,
+        "heading": 87,
+        "tackling": 53,
+        "sliding": 90
+      },
+      "physical": {
+        "pace": 128,
+        "acceleration": 128,
+        "agility": 160,
+        "balance": 122,
+        "strength": 135,
+        "stamina": 121,
+        "elevation": 123,
+        "reactions": 147,
+        "flexibility": 157,
+        "robustness": 152
+      },
+      "mental": {
+        "composure": 150,
+        "workRate": 123,
+        "leadership": 145,
+        "flair": 140,
+        "determination": 128,
+        "aggression": 156,
+        "bravery": 123,
+        "stability": 152,
+        "concentration": 126,
+        "thinkingSpeed": 121
+      },
+      "tactical": {
+        "positioning": 149,
+        "marking": 150,
+        "offTheBall": 155,
+        "anticipation": 153,
+        "vision": 153,
+        "decisions": 150,
+        "communication": 121,
+        "gameReading": 134,
+        "tacticalDiscipline": 126,
+        "gameManagement": 146
+      },
+      "goalkeeping": {
+        "reflexes": 160,
+        "shotStopping": 157,
+        "handling": 177,
+        "parrying": 158,
+        "aerialCommand": 180,
+        "oneOnOnes": 167,
+        "gkPositioning": 153,
+        "distribution": 163,
+        "sweeping": 168,
+        "penaltySaving": 162
+      },
+      "intangibles": {
+        "naturalFitness": 132,
+        "professionalism": 154,
+        "versatility": 144,
+        "adaptability": 134,
+        "injuryResistance": 149,
+        "sportsmanship": 143,
+        "roleLearning": 136,
+        "consistency": 143,
+        "ambition": 129,
+        "bigGameTemperament": 123
+      }
+    },
+    "playingStyle": "A tall goalkeeper who commands his area and starts attacks with long throws.",
+    "career": [
+      { "season": "1989/90", "clubName": "Harbour Athletic", "apps": 12, "conceded": 18, "loan": true },
+      { "season": "1990/91", "club": "brackwater-rovers-1889", "apps": 40, "conceded": 41 },
+      { "season": "1998/99", "club": "brackwater-rovers-1889", "apps": 46, "conceded": 29 }
+    ],
+    "nationalTeam": [
+      { "team": "ENG", "from": 1994, "to": 2002, "caps": 31, "conceded": 25 }
+    ],
+    "honours": [
+      { "team": "brackwater-rovers-1889", "competition": "Northern League", "season": "1998/99" },
+      { "team": "ENG", "competition": "Continental Cup", "season": "1998" }
+    ],
+    "awards": [
+      { "name": "Goalkeeper of the Year", "season": "1998/99" }
+    ]
+  },
+  "sources": [
+    { "type": "other", "reference": "Fixture register, entry 1", "note": "invented for the tests" }
+  ],
+  "extensions": {
+    "fixture-tool": { "confidence": "high" }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "formatVersion": "1.1",
+  "kind": "almanac",
+  "name": "Fixture Almanac",
+  "description": "A small fictional almanac: every person and club in it is invented.",
+  "year": 2026,
+  "license": "CC0-1.0",
+  "authors": ["Open Football Almanac"],
+  "language": "en",
+  "buildExtensions": {
+    "fixture-tool": ["confidence", "kitSource"]
+  },
+  "extensions": {
+    "fixture-tool": { "generatedBy": "hand", "revision": 3 }
+  }
+}

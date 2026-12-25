@@ -1,0 +1,100 @@
+{
+  "name": { "known": "Ansel Morrowby" },
+  "born": "1931-01-20",
+  "died": "1999-09-09",
+  "nationality": "SCO",
+  "appearance": { "hairStyle": "crop", "hairColour": "black", "beardStyle": "moustache" },
+  "player": {
+    "role": "forward",
+    "mainPosition": "CFW",
+    "otherPositions": [
+      { "position": "LFW", "level": 3 }
+    ],
+    "foot": "left",
+    "stature": 213,
+    "primeYear": 1958,
+    "mainClub": "greywater-town",
+    "attributes": {
+      "technical": {
+        "ballControl": 224,
+        "dribbling": 210,
+        "finishing": 195,
+        "longShots": 216,
+        "shortPassing": 211,
+        "longPassing": 211,
+        "crossing": 221,
+        "heading": 229,
+        "tackling": 215,
+        "sliding": 218
+      },
+      "physical": {
+        "pace": 200,
+        "acceleration": 178,
+        "agility": 202,
+        "balance": 185,
+        "strength": 200,
+        "stamina": 203,
+        "elevation": 202,
+        "reactions": 200,
+        "flexibility": 187,
+        "robustness": 166
+      },
+      "mental": {
+        "composure": 193,
+        "workRate": 168,
+        "leadership": 189,
+        "flair": 166,
+        "determination": 203,
+        "aggression": 165,
+        "bravery": 199,
+        "stability": 199,
+        "concentration": 167,
+        "thinkingSpeed": 183
+      },
+      "tactical": {
+        "positioning": 169,
+        "marking": 186,
+        "offTheBall": 167,
+        "anticipation": 179,
+        "vision": 173,
+        "decisions": 182,
+        "communication": 196,
+        "gameReading": 196,
+        "tacticalDiscipline": 202,
+        "gameManagement": 180
+      },
+      "goalkeeping": {
+        "reflexes": 128,
+        "shotStopping": 117,
+        "handling": 115,
+        "parrying": 100,
+        "aerialCommand": 118,
+        "oneOnOnes": 116,
+        "gkPositioning": 99,
+        "distribution": 106,
+        "sweeping": 95,
+        "penaltySaving": 102
+      },
+      "intangibles": {
+        "naturalFitness": 178,
+        "professionalism": 177,
+        "versatility": 186,
+        "adaptability": 204,
+        "injuryResistance": 186,
+        "sportsmanship": 188,
+        "roleLearning": 201,
+        "consistency": 202,
+        "ambition": 202,
+        "bigGameTemperament": 187
+      }
+    },
+    "career": [
+      { "season": "1950/51", "club": "greywater-town", "apps": 30, "goals": 22 },
+      { "season": "1966", "clubName": "Lakeside Stars", "apps": 14, "goals": 6 },
+      { "season": "1968/69", "club": "greywater-town", "apps": 3, "goals": 1, "comeback": true }
+    ],
+    "awards": [
+      { "name": "Top scorer of the Highland League", "season": "1957/58" }
+    ]
+  }
+}

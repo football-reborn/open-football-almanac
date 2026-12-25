@@ -1,0 +1,94 @@
+{
+  "name": { "known": "Ivo Pellacane", "nickname": "the Younger Ivo" },
+  "born": "1970-11",
+  "nationality": "ITA",
+  "player": {
+    "role": "defender",
+    "mainPosition": "CDF",
+    "otherPositions": [
+      { "position": "RDF", "level": 3 },
+      { "position": "LIB", "level": 2 }
+    ],
+    "foot": "both",
+    "stature": 99,
+    "primeYear": 1997,
+    "mainClub": "fc-northolm-1904",
+    "attributes": {
+      "technical": {
+        "ballControl": 104,
+        "dribbling": 101,
+        "finishing": 98,
+        "longShots": 92,
+        "shortPassing": 98,
+        "longPassing": 83,
+        "crossing": 111,
+        "heading": 88,
+        "tackling": 85,
+        "sliding": 114
+      },
+      "physical": {
+        "pace": 104,
+        "acceleration": 105,
+        "agility": 117,
+        "balance": 90,
+        "strength": 99,
+        "stamina": 96,
+        "elevation": 105,
+        "reactions": 107,
+        "flexibility": 89,
+        "robustness": 88
+      },
+      "mental": {
+        "composure": 105,
+        "workRate": 80,
+        "leadership": 91,
+        "flair": 111,
+        "determination": 111,
+        "aggression": 97,
+        "bravery": 95,
+        "stability": 100,
+        "concentration": 90,
+        "thinkingSpeed": 92
+      },
+      "tactical": {
+        "positioning": 139,
+        "marking": 116,
+        "offTheBall": 129,
+        "anticipation": 107,
+        "vision": 140,
+        "decisions": 132,
+        "communication": 123,
+        "gameReading": 112,
+        "tacticalDiscipline": 138,
+        "gameManagement": 117
+      },
+      "goalkeeping": {
+        "reflexes": 19,
+        "shotStopping": 28,
+        "handling": 41,
+        "parrying": 25,
+        "aerialCommand": 10,
+        "oneOnOnes": 27,
+        "gkPositioning": 14,
+        "distribution": 50,
+        "sweeping": 21,
+        "penaltySaving": 33
+      },
+      "intangibles": {
+        "naturalFitness": 104,
+        "professionalism": 116,
+        "versatility": 109,
+        "adaptability": 119,
+        "injuryResistance": 90,
+        "sportsmanship": 89,
+        "roleLearning": 100,
+        "consistency": 96,
+        "ambition": 111,
+        "bigGameTemperament": 100
+      }
+    },
+    "career": [
+      { "season": "1995/96", "club": "fc-northolm-1904", "apps": 30, "goals": 1 }
+    ]
+  }
+}

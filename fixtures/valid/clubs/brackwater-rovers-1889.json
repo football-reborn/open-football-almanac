@@ -1,0 +1,40 @@
+{
+  "name": "Brackwater Rovers",
+  "fullName": "Brackwater Rovers Football Club",
+  "shortName": "BRR",
+  "country": "ENG",
+  "founded": "1889",
+  "formerNames": [
+    { "name": "Brackwater Swifts", "from": 1889, "to": 1902 }
+  ],
+  "colours": { "primary": "#2e3d7a", "secondary": "#efe6d4" },
+  "crest": { "partition": "per-pale", "charge": "navis" },
+  "kits": [
+    {
+      "from": 1889,
+      "to": 1960,
+      "home": { "shirt": "#efe6d4", "shorts": "#1b1712", "socks": "#1b1712" }
+    },
+    {
+      "from": 1960,
+      "home": {
+        "shirt": "#2e3d7a",
+        "pattern": "hoops",
+        "patternColour": "#efe6d4",
+        "shorts": "#efe6d4",
+        "socks": "#2e3d7a"
+      },
+      "away": { "shirt": "#ecc42a", "shorts": "#2e3d7a", "socks": "#ecc42a", "description": "Gold, worn on cup days" }
+    }
+  ],
+  "trophies": [
+    { "competition": "Northern League", "season": "1998/99" },
+    { "competition": "Federation Cup", "season": "2001/02" }
+  ],
+  "sources": [
+    { "type": "other", "reference": "Brackwater Rovers centenary book, page 14" }
+  ],
+  "extensions": {
+    "fixture-tool": { "kitSource": "club archive" }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "name": { "known": "Tobiah Quillane", "given": "Tobiah", "family": "Quillane", "full": "Tobiah Arthur Quillane" },
+  "born": "1985-07-02",
+  "nationality": "ENG",
+  "otherNationalities": ["SCO"],
+  "appearance": {
+    "height": 178,
+    "build": "athletic",
+    "hairStyle": "curls",
+    "hairColour": "red",
+    "beardStyle": "none",
+    "skinTone": "very-light",
+    "features": "Freckles"
+  },
+  "player": {
+    "role": "defender",
+    "mainPosition": "RDF",
+    "otherPositions": [
+      { "position": "RMF", "level": 3 },
+      { "position": "RDM", "level": 2 }
+    ],
+    "foot": "right",
+    "stature": 137,
+    "primeYear": 2012,
+    "mainClub": "brackwater-rovers-1889",
+    "categories": { "technical": 118 },
+    "attributes": {
+      "technical": {
+        "ballControl": 143,
+        "dribbling": 136,
+        "finishing": 125,
+        "longShots": 142,
+        "shortPassing": 121,
+        "longPassing": 128,
+        "crossing": 141,
+        "heading": 123,
+        "tackling": 119,
+        "sliding": 135
+      },
+      "physical": {
+        "pace": 166,
+        "acceleration": 165,
+        "agility": 137,
+        "balance": 140,
+        "strength": 144,
+        "stamina": 132,
+        "elevation": 135,
+        "reactions": 156,
+        "flexibility": 163,
+        "robustness": 139
+      },
+      "mental": {
+        "composure": 127,
+        "workRate": 116,
+        "leadership": 112,
+        "flair": 129,
+        "determination": 131,
+        "aggression": 142,
+        "bravery": 141,
+        "stability": 115,
+        "concentration": 132,
+        "thinkingSpeed": 110
+      },
+      "tactical": {
+        "positioning": 138,
+        "marking": 118,
+        "offTheBall": 117,
+        "anticipation": 133,
+        "vision": 109,
+        "decisions": 139,
+        "communication": 119,
+        "gameReading": 116,
+        "tacticalDiscipline": 129,
+        "gameManagement": 124
+      },
+      "goalkeeping": {
+        "reflexes": 57,
+        "shotStopping": 72,
+        "handling": 53,
+        "parrying": 74,
+        "aerialCommand": 38,
+        "oneOnOnes": 58,
+        "gkPositioning": 61,
+        "distribution": 42,
+        "sweeping": 59,
+        "penaltySaving": 66
+      },
+      "intangibles": {
+        "naturalFitness": 128,
+        "professionalism": 107,
+        "versatility": 141,
+        "adaptability": 124,
+        "injuryResistance": 122,
+        "sportsmanship": 138,
+        "roleLearning": 135,
+        "consistency": 111,
+        "ambition": 141,
+        "bigGameTemperament": 118
+      }
+    },
+    "career": [
+      { "season": "2004/05", "club": "greywater-town", "apps": 20, "goals": 1 },
+      { "season": "2005/06", "club": "brackwater-rovers-1889", "apps": 38, "goals": 2 },
+      { "season": "2025/26", "club": "brackwater-rovers-1889", "apps": 9 }
+    ],
+    "nationalTeam": [
+      { "teamName": "Northern Islands XI", "from": 2006, "to": 2006, "caps": 1 },
+      { "team": "SCO", "squad": "U21", "from": 2005, "to": 2006, "caps": 6 }
+    ]
+  },
+  "sources": [
+    { "type": "wikidata", "reference": "Q900000000001" }
+  ]
+}

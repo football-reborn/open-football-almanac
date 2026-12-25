@@ -1,0 +1,12 @@
+{
+  "name": "FC Northolm",
+  "shortName": "FCN",
+  "country": "GER",
+  "founded": "1904-08",
+  "colours": { "primary": "#dc3a2c" },
+  "kits": [
+    {
+      "home": { "shirt": "#dc3a2c", "shorts": "#efe6d4", "socks": "#dc3a2c" }
+    }
+  ]
+}

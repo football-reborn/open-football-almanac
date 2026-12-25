@@ -1,0 +1,114 @@
+{
+  "name": { "known": "Dario Selvanotte" },
+  "born": "1979",
+  "nationality": "POR",
+  "player": {
+    "role": "midfielder",
+    "mainPosition": "CMF",
+    "otherPositions": [
+      { "position": "CAM", "level": 4 },
+      { "position": "CDM", "level": 2 }
+    ],
+    "foot": "left",
+    "stature": 175,
+    "primeYear": 2006,
+    "mainClub": "sporting-valdenza-1921",
+    "categories": {
+      "technical": 190,
+      "physical": 140,
+      "mental": 170,
+      "tactical": 185,
+      "goalkeeping": 20,
+      "intangibles": 160
+    },
+    "attributes": {
+      "technical": {
+        "ballControl": 174,
+        "dribbling": 179,
+        "finishing": 173,
+        "longShots": 201,
+        "shortPassing": 201,
+        "longPassing": 193,
+        "crossing": 171,
+        "heading": 186,
+        "tackling": 203,
+        "sliding": 188
+      },
+      "physical": {
+        "pace": 152,
+        "acceleration": 154,
+        "agility": 151,
+        "balance": 169,
+        "strength": 168,
+        "stamina": 157,
+        "elevation": 171,
+        "reactions": 150,
+        "flexibility": 179,
+        "robustness": 149
+      },
+      "mental": {
+        "composure": 185,
+        "workRate": 151,
+        "leadership": 155,
+        "flair": 149,
+        "determination": 173,
+        "aggression": 162,
+        "bravery": 172,
+        "stability": 146,
+        "concentration": 147,
+        "thinkingSpeed": 145
+      },
+      "tactical": {
+        "positioning": 175,
+        "marking": 190,
+        "offTheBall": 172,
+        "anticipation": 209,
+        "vision": 183,
+        "decisions": 176,
+        "communication": 179,
+        "gameReading": 183,
+        "tacticalDiscipline": 189,
+        "gameManagement": 191
+      },
+      "goalkeeping": {
+        "reflexes": 114,
+        "shotStopping": 103,
+        "handling": 99,
+        "parrying": 81,
+        "aerialCommand": 86,
+        "oneOnOnes": 107,
+        "gkPositioning": 105,
+        "distribution": 95,
+        "sweeping": 78,
+        "penaltySaving": 104
+      },
+      "intangibles": {
+        "naturalFitness": 175,
+        "professionalism": 147,
+        "versatility": 150,
+        "adaptability": 158,
+        "injuryResistance": 154,
+        "sportsmanship": 155,
+        "roleLearning": 170,
+        "consistency": 167,
+        "ambition": 179,
+        "bigGameTemperament": 167
+      }
+    },
+    "careerSummary": "Captain of Sporting Valdenza through their best decade.",
+    "career": [
+      { "season": "2003/04", "club": "sporting-valdenza-1921", "apps": 33, "goals": 9 }
+    ],
+    "honours": [
+      { "team": "sporting-valdenza-1921", "competition": "Atlantic League", "season": "2003/04" },
+      { "team": "POR", "competition": "Atlantic Nations Trophy", "season": "2004" }
+    ]
+  },
+  "coach": {
+    "stature": 99,
+    "formation": "4-3-3",
+    "spells": [
+      { "team": "sporting-valdenza-1921", "from": 2018, "caretaker": true }
+    ]
+  }
+}

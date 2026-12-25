@@ -1,0 +1,25 @@
+{
+  "name": "Sporting Valdenza",
+  "country": "POR",
+  "founded": "1921-05-14",
+  "colours": { "primary": "#50b04a", "secondary": "#efe6d4" },
+  "crest": { "partition": "per-bend", "charge": "leo" },
+  "kits": [
+    {
+      "home": {
+        "shirt": "#50b04a",
+        "pattern": "stripes",
+        "patternColour": "#efe6d4",
+        "trim": "#ecc42a",
+        "shorts": "#1b1712",
+        "socks": "#50b04a"
+      }
+    }
+  ],
+  "trophies": [
+    { "competition": "Atlantic League", "season": "2003/04" }
+  ],
+  "sources": [
+    { "type": "wikidata", "reference": "Q900000000101" }
+  ]
+}
