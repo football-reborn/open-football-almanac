@@ -193,7 +193,7 @@ A game or a version of it written before the field ignores it and places the clu
 
 ### Clubs kept out of the game
 
-`"playable": false` keeps a club in its people's careers and honours and out of every world. Use it for a club that your players passed through and that does not belong in your leagues. It holds also when the club is some player's main club; when the manifest has areas, such a club still names one. A game or a version of it written before the field ignores it, and may draw the club.
+`"playable": false` keeps a club in its people's careers and honours and out of every world. Use it for a club that your players passed through and that does not belong in your leagues. It holds also when the club is some player's main club, and such a club needs no area. A game or a version of it written before the field ignores it, and may draw the club.
 
 ### Heritage
 

@@ -8,6 +8,7 @@ import { test } from 'node:test'
 import { buildCommand, formatCommand, migrate } from '../src/commands.ts'
 import { validate } from '../src/disk.ts'
 import { neededVersion } from '../src/validate.ts'
+import { assignMainClubs, MAIN_CLUBS, setAreas } from './cases.ts'
 import { codesOf, copyFixture, edit, readJson, snapshot } from './helpers.ts'
 
 const KOFI = 'people/kofi-ambrell-1992.json'
@@ -286,4 +287,13 @@ test('migrate refuses a newer major and a chain that leads to a refused almanac'
   const result = migrate(broken, { 0: (files: any) => ((files.manifest.formatVersion = '1.1'), (files.manifest.kind = 'league'), files) })
   assert.deepEqual(codesOf(result.refusals), ['kind'])
   assert.deepEqual(snapshot(broken), before)
+})
+
+test('a main club kept out of the game needs no area when the others name one', () => {
+  const dir = copyFixture({ build: false })
+  setAreas(dir)
+  assignMainClubs(dir, MAIN_CLUBS.filter((club) => club !== 'greywater-town'))
+  assert.deepEqual(codesOf(validate(dir, { build: false }).refusals), ['area'])
+  edit(dir, 'clubs/greywater-town.json', (c) => void (c.playable = false))
+  assert.deepEqual(validate(dir, { build: false }).refusals, [])
 })

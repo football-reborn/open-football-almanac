@@ -8,18 +8,18 @@ export const KOFI = 'people/kofi-ambrell-1992.json'
 export const IVO = 'people/ivo-pellacane-1970.json'
 export const TOBIAH = 'people/tobiah-quillane-1985.json'
 
-const AREAS = [
+export const AREAS = [
   { id: 'north', name: 'Northern League' },
   { id: 'south', name: 'Southern League' },
 ]
-const MAIN_CLUBS = ['brackwater-rovers-1889', 'fc-northolm-1904', 'greywater-town', 'sporting-valdenza-1921']
-const setAreas = (dir: string, areas = AREAS) =>
+export const MAIN_CLUBS = ['brackwater-rovers-1889', 'fc-northolm-1904', 'greywater-town', 'sporting-valdenza-1921']
+export const setAreas = (dir: string, areas = AREAS) =>
   edit(dir, 'manifest.json', (m) => {
     m.formatVersion = '1.2'
     m.areas = areas.map((area) => ({ ...area }))
   })
 const setArea = (dir: string, club: string, area: string) => edit(dir, `clubs/${club}.json`, (c) => void (c.area = area))
-const assignMainClubs = (dir: string, clubs = MAIN_CLUBS, area = 'north') => {
+export const assignMainClubs = (dir: string, clubs = MAIN_CLUBS, area = 'north') => {
   for (const club of clubs) setArea(dir, club, area)
 }
 
@@ -84,11 +84,6 @@ export const MORE_RULES: [string, (dir: string) => void][] = [
   ['area', (dir) => {
     setAreas(dir)
     assignMainClubs(dir, MAIN_CLUBS.filter((club) => club !== 'greywater-town'))
-  }],
-  ['area', (dir) => {
-    setAreas(dir)
-    assignMainClubs(dir, MAIN_CLUBS.filter((club) => club !== 'greywater-town'))
-    edit(dir, 'clubs/greywater-town.json', (c) => void (c.playable = false))
   }],
   ['area', (dir) => setAreas(dir, [{ id: 'north', name: 'Northern League' }])],
   ['too-long', (dir) => setAreas(dir, [

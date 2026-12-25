@@ -310,7 +310,7 @@ function crossCheck(files: AlmanacFiles, refusals: Refusal[], minor: number | un
 
 type Fail = (code: RefusalCode, file: string, pointer: string, message: string) => void
 
-/** The manifest's areas differ, a club names one of them, and every club that is a player's main club names one or none does. */
+/** The manifest's areas differ, a club names one of them, and every club that is a player's main club names one or none does; a club kept out of the game needs none. */
 function areas(files: AlmanacFiles, manifest: Doc, fail: Fail) {
   const clubs = [...files.clubs].filter((entry): entry is [string, Doc] => isObject(entry[1]))
   if (!Object.hasOwn(manifest, 'areas')) {
@@ -334,7 +334,7 @@ function areas(files: AlmanacFiles, manifest: Doc, fail: Fail) {
     }
   }
   const mainIds = new Set([...files.people.values()].map((p) => (isObject(p) && isObject(p.player) ? p.player.mainClub : undefined)))
-  const main = clubs.filter(([id]) => mainIds.has(id))
+  const main = clubs.filter(([id, c]) => mainIds.has(id) && c.playable !== false)
   const without = main.filter(([, c]) => !Object.hasOwn(c, 'area'))
   if (without.length === main.length) return
   for (const [id] of without) {

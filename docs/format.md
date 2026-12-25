@@ -72,7 +72,7 @@ An area is a group of clubs that forms one league. `areas` is a list of 2 to 4 e
 - `id` is 1–40 characters, lowercase a–z, digits and single hyphens;
 - `name` is the league's name, 1–40 characters, shown as written in every language.
 
-No two areas share an id or a name (`area`). Each club names its area in its own `area`. Either every club that is some player's `mainClub` names one, or none of them does; a club that is no player's main club may name one or not. When none does, or the manifest has no `areas`, an application places the clubs by their `country`.
+No two areas share an id or a name (`area`). Each club names its area in its own `area`. Either every club that is some player's `mainClub` names one, or none of them does; a club that is no player's main club, or whose `playable` is false, may name one or not. When none does, or the manifest has no `areas`, an application places the clubs by their `country`.
 
 ```json
 "areas": [{ "id": "north", "name": "Northern League" }, { "id": "south", "name": "Southern League" }]
