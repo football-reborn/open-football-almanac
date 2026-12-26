@@ -96,11 +96,21 @@ export function validateFiles(files: AlmanacFiles, options: { build?: boolean } 
   if (options.build !== false && refusals.length === 0 && files.manifest !== undefined) {
     if (files.built === undefined) {
       refusals.push({ code: 'build-missing', file: 'build/almanac.json', pointer: '', message: 'is absent: run `ofa build`' })
-    } else if (files.built !== builtText(files)) {
+    } else if (!sameBuilt(files.built, builtText(files))) {
       refusals.push({ code: 'fingerprint', file: 'build/almanac.json', pointer: '', message: 'does not match the almanac\'s files: run `ofa build` and commit the result' })
     }
   }
   return { refusals, notes }
+}
+
+/** Whether two built files hold the same members in the same order, whatever their line breaks and spaces. */
+function sameBuilt(committed: string, built: string): boolean {
+  if (committed === built) return true
+  try {
+    return JSON.stringify(JSON.parse(committed)) === JSON.stringify(JSON.parse(built))
+  } catch {
+    return false
+  }
 }
 
 /** The lowest 1.y that has every field the almanac's files hold; 1.0 when none came with a minor version. */

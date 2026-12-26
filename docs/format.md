@@ -287,7 +287,7 @@ A member's name is written once for the almanac rather than once a file, which k
 
 The fingerprint is `sha256:` followed by the SHA-256, in hexadecimal, of one line per almanac file, in code point order of the paths: the SHA-256 of the file's canonical text, a space, the path, and a newline. It depends on the files' content and not on their layout.
 
-`ofa validate` rebuilds the file in memory and compares it byte for byte with the committed one: an absent file is refused with `build-missing`, a different one with `fingerprint`. Commit the built file with the change that produced it.
+`ofa validate` rebuilds the file in memory and compares it with the committed one, whose line breaks and spaces may differ: an absent file is refused with `build-missing`, a different one with `fingerprint`. Commit the built file with the change that produced it.
 
 A game records the almanac's repository, commit and version in a saved game, so the save reopens on the almanac it was played with, whatever the almanac's later commits change.
 

@@ -73,6 +73,16 @@ test('a fingerprint mismatch is refused: a file changed after the build', () => 
   assert.deepEqual(validate(dir).refusals, [])
 })
 
+test('a built file on one line is accepted, and one cut short is refused', () => {
+  const dir = copyFixture()
+  const file = path.join(dir, 'build/almanac.json')
+  const compact = JSON.stringify(readJson(dir, 'build/almanac.json'))
+  fs.writeFileSync(file, compact)
+  assert.deepEqual(validate(dir).refusals, [])
+  fs.writeFileSync(file, compact.slice(0, -1))
+  assert.deepEqual(codesOf(validate(dir).refusals), ['fingerprint'])
+})
+
 test('a fingerprint mismatch is refused: a built file edited by hand', () => {
   const dir = copyFixture()
   edit(dir, 'build/almanac.json', (b) => void (b.people['kofi-ambrell-1992'].player.stature = 250))
